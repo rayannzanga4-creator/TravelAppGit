@@ -59,6 +59,7 @@ public partial class App : Application
         constructeur.Services.AddTransient<ServiceClients>();
         constructeur.Services.AddTransient<ServiceVehicules>();
         constructeur.Services.AddTransient<ServiceReservations>();
+        constructeur.Services.AddTransient<ServicePaiements>();
         constructeur.Services.AddTransient<ServiceUtilisateurs>();
         constructeur.Services.AddTransient<ServiceTableauDeBord>();
         constructeur.Services.AddTransient<ServiceAdministration>();
