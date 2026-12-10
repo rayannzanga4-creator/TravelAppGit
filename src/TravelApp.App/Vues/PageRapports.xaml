@@ -1,0 +1,127 @@
+<UserControl x:Class="TravelApp.App.Vues.PageRapports"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vues="clr-namespace:TravelApp.App.Vues"
+             FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Choix de la période -->
+        <Border Grid.Row="0"
+                Style="{StaticResource Carte}"
+                Padding="16,12"
+                HorizontalAlignment="Left"
+                Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Du"
+                           Foreground="{StaticResource TexteSecondaire}"
+                           VerticalAlignment="Center"/>
+                <vues:ChampDate x:Name="ChampDebut"
+                                Width="150"
+                                Margin="8,0,0,0"/>
+                <TextBlock Text="au"
+                           Foreground="{StaticResource TexteSecondaire}"
+                           Margin="14,0,0,0"
+                           VerticalAlignment="Center"/>
+                <vues:ChampDate x:Name="ChampFin"
+                                Width="150"
+                                Margin="8,0,0,0"/>
+                <Button Content="Calculer"
+                        Style="{StaticResource BoutonPrincipal}"
+                        Margin="14,0,0,0"
+                        Click="Calculer_Click"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="TexteErreur"
+                   Grid.Row="1"
+                   Foreground="{StaticResource Rouge}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,8"/>
+
+        <!-- Résultats -->
+        <Grid Grid.Row="2" VerticalAlignment="Top">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="12"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Recettes"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="12"/>
+                    <TextBlock x:Name="TexteRecettes"
+                               Foreground="{StaticResource Vert}"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Dépenses"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="12"/>
+                    <TextBlock x:Name="TexteDepenses"
+                               Foreground="{StaticResource Rouge}"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="0" Grid.Column="4" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Solde"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="12"/>
+                    <TextBlock x:Name="TexteSolde"
+                               Foreground="{StaticResource Or}"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Opérations de la période"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="12"/>
+                    <TextBlock x:Name="TexteOperations"
+                               Foreground="{StaticResource Texte}"
+                               FontSize="16"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="2" Grid.Column="4" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Nouvelles réservations"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="12"/>
+                    <TextBlock x:Name="TexteReservations"
+                               Foreground="{StaticResource Cyan}"
+                               FontSize="16"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

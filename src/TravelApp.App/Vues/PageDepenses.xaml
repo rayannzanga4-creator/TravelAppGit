@@ -1,0 +1,83 @@
+<UserControl x:Class="TravelApp.App.Vues.PageDepenses"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="TexteTotal"
+                           Foreground="{StaticResource Or}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+                <TextBlock x:Name="TexteNombre"
+                           Foreground="{StaticResource TexteSecondaire}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Nouvelle dépense"
+                        Style="{StaticResource BoutonPrincipal}"
+                        Click="Nouvelle_Click"/>
+                <Button x:Name="BoutonSupprimer"
+                        Content="Supprimer"
+                        Style="{StaticResource BoutonDiscret}"
+                        Margin="8,0,0,0"
+                        Click="Supprimer_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="TexteErreur"
+                   Grid.Row="1"
+                   Foreground="{StaticResource Rouge}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,8"/>
+
+        <Border Grid.Row="2" Style="{StaticResource Carte}" Padding="12">
+            <ListBox x:Name="Liste"
+                     Style="{StaticResource ListeSombre}"
+                     SelectionChanged="Liste_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Libelle}"
+                                           Foreground="{StaticResource Texte}"
+                                           FontWeight="SemiBold"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Categorie}"
+                                               Foreground="{StaticResource TexteSecondaire}"
+                                               FontSize="11"/>
+                                    <TextBlock Text="{Binding DateDepense, StringFormat='{}{0:dd/MM/yyyy}'}"
+                                               Foreground="{StaticResource TexteSecondaire}"
+                                               FontSize="11"
+                                               Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Montant, StringFormat='{}{0:N0} FCFA'}"
+                                       Foreground="{StaticResource Rouge}"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+</UserControl>

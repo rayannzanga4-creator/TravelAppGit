@@ -1,0 +1,75 @@
+<Window x:Class="TravelApp.App.Vues.FenetreVisionneusePiece"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Pièce d'identité"
+        Width="900" Height="700"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource FondFenetre}"
+        FontFamily="Segoe UI">
+
+    <Border Style="{StaticResource Carte}" Margin="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Titre et explication -->
+            <StackPanel Grid.Row="0">
+                <TextBlock x:Name="Titre"
+                           Foreground="{StaticResource Texte}"
+                           FontSize="20"
+                           FontWeight="SemiBold"/>
+                <TextBlock Text="Tournez la molette de la souris pour zoomer, ou utilisez les boutons en bas. Les barres de défilement servent à se déplacer."
+                           Style="{StaticResource AideChamp}"/>
+            </StackPanel>
+
+            <!-- Zone de l'image, avec barres de défilement quand elle est agrandie -->
+            <Border Grid.Row="1"
+                    Margin="0,12,0,0"
+                    Background="{StaticResource FondChamp}"
+                    BorderBrush="{StaticResource Bordure}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <ScrollViewer x:Name="ZoneDefilement"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              PreviewMouseWheel="ZoneDefilement_PreviewMouseWheel">
+                    <Image x:Name="ImagePiece" Stretch="None">
+                        <Image.LayoutTransform>
+                            <ScaleTransform x:Name="Echelle" ScaleX="1" ScaleY="1"/>
+                        </Image.LayoutTransform>
+                    </Image>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Boutons fixes, toujours visibles -->
+            <Grid Grid.Row="2" Margin="0,12,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button Content="Zoom -"
+                            Style="{StaticResource BoutonDiscret}"
+                            Click="Dezoomer_Click"/>
+                    <TextBlock x:Name="TexteZoom"
+                               Text="100 %"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               Margin="12,0,12,0"/>
+                    <Button Content="Zoom +"
+                            Style="{StaticResource BoutonDiscret}"
+                            Click="Zoomer_Click"/>
+                    <Button Content="Ajuster"
+                            Style="{StaticResource BoutonDiscret}"
+                            Margin="10,0,0,0"
+                            Click="Ajuster_Click"/>
+                </StackPanel>
+
+                <Button Content="Fermer"
+                        Style="{StaticResource BoutonPrincipal}"
+                        HorizontalAlignment="Right"
+                        Click="Fermer_Click"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

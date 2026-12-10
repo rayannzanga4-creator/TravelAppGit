@@ -1,0 +1,14 @@
+# Sorties de compilation
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Secrets locaux (ne JAMAIS versionner le mot de passe de la base)
+appsettings.Local.json
+
+# Données locales éventuelles
+data/
