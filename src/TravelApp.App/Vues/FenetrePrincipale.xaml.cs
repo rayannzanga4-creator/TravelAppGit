@@ -99,6 +99,8 @@ public partial class FenetrePrincipale : Window
             "Véhicules" => new PageVehicules(),
             "Réservations" => new PageReservations(),
             "Billets" => new PageBillets(),
+            "Paiements" => new PagePaiements(),
+            "Paiements & caisse" => new PagePaiements(),
             "Utilisateurs" => new PageUtilisateurs(),
             "Paramètres & base" => new PageParametresBase(),
             _ => MessageModuleAVenir(texte),
