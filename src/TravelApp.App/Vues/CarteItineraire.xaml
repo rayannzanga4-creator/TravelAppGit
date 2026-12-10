@@ -1,0 +1,19 @@
+<UserControl x:Class="TravelApp.App.Vues.CarteItineraire"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+
+    <Grid Background="{StaticResource FondChamp}">
+        <wv2:WebView2 x:Name="Navigateur"/>
+
+        <!-- Message affiché uniquement si la carte ne peut pas démarrer. -->
+        <TextBlock x:Name="MessageCarte"
+                   Foreground="{StaticResource TexteSecondaire}"
+                   FontSize="13"
+                   TextWrapping="Wrap"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Margin="24"
+                   Visibility="Collapsed"/>
+    </Grid>
+</UserControl>

@@ -1,0 +1,92 @@
+<Window x:Class="TravelApp.App.Vues.FenetreUtilisateur"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vues="clr-namespace:TravelApp.App.Vues"
+        Title="Utilisateur"
+        Width="520" Height="720"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource FondFenetre}"
+        FontFamily="Segoe UI">
+
+    <Border Style="{StaticResource Carte}" Margin="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Partie qui peut défiler si la fenêtre est petite. -->
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="Titre"
+                               Foreground="{StaticResource Texte}"
+                               FontSize="20"
+                               FontWeight="SemiBold"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                        <vues:Avatar x:Name="AvatarApercu" Width="72" Height="72"/>
+                        <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                            <Button Content="Choisir une photo"
+                                    Style="{StaticResource BoutonDiscret}"
+                                    Click="ChoisirPhoto_Click"/>
+                            <Button Content="Retirer la photo"
+                                    Style="{StaticResource BoutonDiscret}"
+                                    Margin="0,6,0,0"
+                                    Click="RetirerPhoto_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="Nom" Style="{StaticResource EtiquetteChamp}"/>
+                    <TextBox x:Name="ChampNom" Style="{StaticResource ChampTexte}"/>
+
+                    <TextBlock Text="Prénom" Style="{StaticResource EtiquetteChamp}"/>
+                    <TextBox x:Name="ChampPrenom" Style="{StaticResource ChampTexte}"/>
+
+                    <TextBlock Text="Login de connexion" Style="{StaticResource EtiquetteChamp}"/>
+                    <TextBox x:Name="ChampLogin" Style="{StaticResource ChampTexte}"/>
+
+                    <TextBlock x:Name="EtiquetteMotDePasse"
+                               Text="Mot de passe"
+                               Style="{StaticResource EtiquetteChamp}"/>
+                    <PasswordBox x:Name="ChampMotDePasse"
+                                 Style="{StaticResource ChampMotDePasse}"/>
+
+                    <TextBlock Text="Rôle" Style="{StaticResource EtiquetteChamp}"/>
+                    <ComboBox x:Name="ComboRole" Style="{StaticResource ComboSombre}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Nom}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <CheckBox x:Name="CaseActif"
+                              Content="Compte actif (peut se connecter)"
+                              Foreground="{StaticResource Texte}"
+                              Margin="0,18,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Zone fixe : l'erreur et les boutons restent toujours visibles. -->
+            <StackPanel Grid.Row="1">
+                <TextBlock x:Name="TexteErreur"
+                           Foreground="{StaticResource Rouge}"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,10,0,0"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <Button Content="Annuler"
+                            Style="{StaticResource BoutonDiscret}"
+                            Click="Annuler_Click"/>
+                    <Button x:Name="BoutonEnregistrer"
+                            Content="Enregistrer"
+                            Style="{StaticResource BoutonPrincipal}"
+                            Margin="10,0,0,0"
+                            Click="Enregistrer_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
