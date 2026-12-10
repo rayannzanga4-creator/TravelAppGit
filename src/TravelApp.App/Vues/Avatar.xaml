@@ -1,0 +1,18 @@
+<UserControl x:Class="TravelApp.App.Vues.Avatar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Racine">
+    <Grid>
+        <Ellipse Fill="#123240"/>
+        <Ellipse>
+            <Ellipse.Fill>
+                <ImageBrush x:Name="PinceauPhoto" Stretch="UniformToFill"/>
+            </Ellipse.Fill>
+        </Ellipse>
+        <TextBlock x:Name="TexteInitiales"
+                   Foreground="{StaticResource Cyan}"
+                   FontWeight="SemiBold"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"/>
+    </Grid>
+</UserControl>
