@@ -101,6 +101,7 @@ public partial class FenetrePrincipale : Window
             "Billets" => new PageBillets(),
             "Paiements" => new PagePaiements(),
             "Paiements & caisse" => new PagePaiements(),
+            "Factures & reçus" => new PageFacturesRecus(),
             "Utilisateurs" => new PageUtilisateurs(),
             "Paramètres & base" => new PageParametresBase(),
             _ => MessageModuleAVenir(texte),
