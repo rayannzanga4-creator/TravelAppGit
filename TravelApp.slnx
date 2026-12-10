@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TravelApp.App/TravelApp.App.csproj" />
+    <Project Path="src/TravelApp.Core/TravelApp.Core.csproj" />
+    <Project Path="src/TravelApp.Itineraire/TravelApp.Itineraire.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TravelApp.Tests/TravelApp.Tests.csproj" />
+  </Folder>
+</Solution>

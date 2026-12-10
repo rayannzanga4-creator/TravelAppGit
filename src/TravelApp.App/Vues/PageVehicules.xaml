@@ -1,0 +1,153 @@
+<UserControl x:Class="TravelApp.App.Vues.PageVehicules"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:TravelApp.App.Services"
+             FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Chiffres de la flotte -->
+        <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,12">
+            <Border Style="{StaticResource Carte}" Padding="14" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="Véhicules de l'agence"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="11"/>
+                    <TextBlock x:Name="TexteVehicules"
+                               Foreground="{StaticResource Texte}"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Carte}" Padding="14" Margin="6,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="Disponibles"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="11"/>
+                    <TextBlock x:Name="TexteDisponibles"
+                               Foreground="{StaticResource Vert}"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Carte}" Padding="14" Margin="6,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="Indisponibles"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="11"/>
+                    <TextBlock x:Name="TexteIndisponibles"
+                               Foreground="{StaticResource Rouge}"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Carte}" Padding="14" Margin="6,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Sièges libres (prochains départs)"
+                               Foreground="{StaticResource TexteSecondaire}"
+                               FontSize="11"/>
+                    <TextBlock x:Name="TexteSiegesLibres"
+                               Foreground="{StaticResource Cyan}"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="ChampRecherche"
+                         Style="{StaticResource ChampTexte}"
+                         Width="300"
+                         svc:ChampIndication.Indication="Rechercher une immatriculation ou un type…"
+                         ToolTip="Rechercher par immatriculation ou type"
+                         TextChanged="Recherche_TextChanged"/>
+                <TextBlock x:Name="TexteNombre"
+                           Foreground="{StaticResource TexteSecondaire}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Nouveau véhicule"
+                        Style="{StaticResource BoutonPrincipal}"
+                        Click="Nouveau_Click"/>
+                <Button x:Name="BoutonModifier"
+                        Content="Modifier"
+                        Style="{StaticResource BoutonDiscret}"
+                        Margin="8,0,0,0"
+                        Click="Modifier_Click"/>
+                <Button x:Name="BoutonSupprimer"
+                        Content="Supprimer"
+                        Style="{StaticResource BoutonDiscret}"
+                        Margin="8,0,0,0"
+                        Click="Supprimer_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="TexteErreur"
+                   Grid.Row="2"
+                   Foreground="{StaticResource Rouge}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,8"/>
+
+        <!-- Liste des véhicules -->
+        <Border Grid.Row="3" Style="{StaticResource Carte}" Padding="12">
+            <ListBox x:Name="Liste"
+                     Style="{StaticResource ListeSombre}"
+                     SelectionChanged="Liste_SelectionChanged"
+                     MouseDoubleClick="Liste_MouseDoubleClick">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Vehicule.Immatriculation}"
+                                           Foreground="{StaticResource Texte}"
+                                           FontWeight="SemiBold"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Vehicule.TypeTransport.Libelle}"
+                                               Foreground="{StaticResource TexteSecondaire}"
+                                               FontSize="11"/>
+                                    <TextBlock Text="{Binding Vehicule.Capacite, StringFormat={}{0} places}"
+                                               Foreground="{StaticResource TexteSecondaire}"
+                                               FontSize="11"
+                                               Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding ProchainDepart}"
+                                           Foreground="{StaticResource TexteSecondaire}"
+                                           FontSize="11"
+                                           Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding Occupation}"
+                                           Foreground="{StaticResource Or}"
+                                           FontSize="11"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Vehicule.Statut}"
+                                       Foreground="{StaticResource Cyan}"
+                                       FontSize="11"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+</UserControl>
