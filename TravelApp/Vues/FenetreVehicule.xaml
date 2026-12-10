@@ -1,0 +1,86 @@
+<Window x:Class="TravelApp.App.Vues.FenetreVehicule"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:TravelApp.App.Services"
+        Title="Véhicule"
+        Width="500"
+        SizeToContent="Height"
+        MaxHeight="820"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource FondFenetre}"
+        FontFamily="Segoe UI">
+
+    <Border Style="{StaticResource Carte}" Margin="20">
+        <StackPanel>
+            <TextBlock x:Name="Titre"
+                       Foreground="{StaticResource Texte}"
+                       FontSize="20"
+                       FontWeight="SemiBold"/>
+
+            <TextBlock Text="Type de transport" Style="{StaticResource EtiquetteChamp}"/>
+            <ComboBox x:Name="ComboType" Style="{StaticResource ComboSombre}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Libelle}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <!-- Un type peut être créé ici s'il n'existe pas encore. -->
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="ChampNouveauType"
+                         Grid.Column="0"
+                         Style="{StaticResource ChampTexte}"
+                         FontSize="12"
+                         svc:ChampIndication.Indication="Ex. Bus, Minibus, Voiture"/>
+                <Button x:Name="BoutonAjouterType"
+                        Grid.Column="1"
+                        Content="Ajouter ce type"
+                        Style="{StaticResource BoutonDiscret}"
+                        Margin="6,0,0,0"
+                        Click="AjouterType_Click"/>
+            </Grid>
+            <TextBlock Text="Choisissez un type dans la liste, ou tapez un nouveau type puis cliquez sur Ajouter ce type."
+                       Style="{StaticResource AideChamp}"/>
+
+            <TextBlock Text="Immatriculation" Style="{StaticResource EtiquetteChamp}"/>
+            <TextBox x:Name="ChampImmatriculation"
+                     Style="{StaticResource ChampTexte}"
+                     svc:ChampIndication.Indication="Ex. LT-123-AA"/>
+            <TextBlock Text="Plaque d'immatriculation du véhicule"
+                       Style="{StaticResource AideChamp}"/>
+
+            <TextBlock Text="Capacité (nombre de places)" Style="{StaticResource EtiquetteChamp}"/>
+            <TextBox x:Name="ChampCapacite"
+                     Style="{StaticResource ChampTexte}"
+                     svc:ChampIndication.Indication="Ex. 30"/>
+            <TextBlock Text="Nombre de passagers que le véhicule peut asseoir"
+                       Style="{StaticResource AideChamp}"/>
+
+            <TextBlock Text="Statut" Style="{StaticResource EtiquetteChamp}"/>
+            <ComboBox x:Name="ComboStatut" Style="{StaticResource ComboSombre}"/>
+
+            <TextBlock x:Name="TexteErreur"
+                       Foreground="{StaticResource Rouge}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       Margin="0,14,0,0"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="Annuler"
+                        Style="{StaticResource BoutonDiscret}"
+                        Click="Annuler_Click"/>
+                <Button x:Name="BoutonEnregistrer"
+                        Content="Enregistrer"
+                        Style="{StaticResource BoutonPrincipal}"
+                        Margin="10,0,0,0"
+                        Click="Enregistrer_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
