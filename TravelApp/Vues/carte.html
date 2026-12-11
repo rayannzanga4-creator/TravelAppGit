@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <title>TravelAPP - Carte</title>
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <style>
+        html, body, #map {
+            margin: 0;
+            height: 100%;
+            background: #0B0F14;
+        }
+
+        /* Petit rond coloré pour marquer le départ et l'arrivée. */
+        .marqueur {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+        }
+
+        .maplibregl-popup-content {
+            background: #131A23;
+            color: #E6EDF3;
+            border: 1px solid #24303D;
+            border-radius: 8px;
+            font: 12px "Segoe UI", sans-serif;
+            padding: 8px 12px;
+        }
+
+        .maplibregl-popup-tip {
+            border-top-color: #131A23;
+            border-bottom-color: #131A23;
+        }
+
+        /* Légende des routes, en bas à gauche de la carte. */
+        .legende {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            background: rgba(19, 26, 35, 0.92);
+            border: 1px solid #24303D;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font: 12px "Segoe UI", sans-serif;
+            color: #E6EDF3;
+            display: none;
+            max-width: 300px;
+        }
+
+        .legende .ligne-legende {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0;
+        }
+
+        .legende .pastille {
+            width: 22px;
+            height: 4px;
+            border-radius: 2px;
+            flex: none;
+        }
+
+        .legende .note-legende {
+            color: #8B98A5;
+            font-size: 11px;
+            margin-top: 6px;
+            line-height: 1.35;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div id="legende" class="legende"></div>
+
+    <script>
+        const zoneCarte = document.getElementById('map');
+
+        // Si la bibliothèque de carte n'a pas pu être téléchargée
+        // (pas d'Internet), on affiche un message simple.
+        if (typeof maplibregl === 'undefined') {
+            zoneCarte.innerHTML =
+                '<div style="color:#8B98A5;font:14px Segoe UI;padding:24px">' +
+                'Carte indisponible : vérifiez la connexion Internet.</div>';
+
+            function afficherVoyage() { }
+            function reinitialiser() { }
+        } else {
+            // La carte utilise un fond sombre gratuit (CARTO).
+            const carte = new maplibregl.Map({
+                container: 'map',
+                style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+                center: [12.35, 5.6],
+                zoom: 5.2,
+                attributionControl: true
+            });
+
+            const zoneLegende = document.getElementById('legende');
+            const popup = new maplibregl.Popup({ offset: 10, closeButton: false });
+
+            // Couleurs : cyan pour la route principale, puis or, vert et violet
+            // pour les alternatives.
+            const COULEUR_PRINCIPALE = '#22D3EE';
+            const COULEURS_ALTERNATIVES = ['#F5B942', '#34D399', '#A78BFA'];
+
+            let marqueurs = [];
+            let donneesActuelles = null;
+
+            // Chaque tracé reçoit un numéro unique (route-1, route-2...).
+            // Quand on change de voyage, on supprime les anciens tracés.
+            let compteurRoutes = 0;
+            let identifiantsRoutes = [];
+
+            carte.on('load', () => {
+                carte.addControl(
+                    new maplibregl.NavigationControl({ showCompass: false }),
+                    'top-right');
+
+                if (donneesActuelles) {
+                    dessiner(donneesActuelles);
+                }
+            });
+
+            function formaterDistance(distance) {
+                return Number(distance).toLocaleString('fr-FR', {
+                    maximumFractionDigits: 1
+                });
+            }
+
+            function formaterDuree(minutes) {
+                const h = Math.floor(minutes / 60);
+                const m = minutes % 60;
+                return h > 0
+                    ? h + ' h ' + String(m).padStart(2, '0')
+                    : m + ' min';
+            }
+
+            function effacerMarqueurs() {
+                marqueurs.forEach(m => m.remove());
+                marqueurs = [];
+            }
+
+            function creerMarqueur(longitude, latitude, couleur, nom) {
+                const element = document.createElement('div');
+                element.className = 'marqueur';
+                element.style.background = couleur;
+
+                const marqueur = new maplibregl.Marker({ element: element })
+                    .setLngLat([longitude, latitude])
+                    .addTo(carte);
+
+                marqueur.setPopup(new maplibregl.Popup({ offset: 12 }).setText(nom));
+                marqueurs.push(marqueur);
+            }
+
+            // Retire tous les tracés (sources et calques) de la carte.
+            function viderRoutes() {
+                identifiantsRoutes.forEach(id => {
+                    if (carte.getLayer(id + '-halo')) carte.removeLayer(id + '-halo');
+                    if (carte.getLayer(id + '-ligne')) carte.removeLayer(id + '-ligne');
+                    if (carte.getSource(id)) carte.removeSource(id);
+                });
+
+                identifiantsRoutes = [];
+                popup.remove();
+            }
+
+            function couleurDe(route) {
+                if (route.principale) return COULEUR_PRINCIPALE;
+                return COULEURS_ALTERNATIVES[
+                    (route.numero - 1) % COULEURS_ALTERNATIVES.length];
+            }
+
+            function etiquetteDe(route) {
+                const nom = route.principale
+                    ? 'Itinéraire principal'
+                    : 'Alternative ' + route.numero;
+
+                return nom + ' — ' +
+                    formaterDistance(route.distance) + ' km · ' +
+                    formaterDuree(route.duree);
+            }
+
+            // Ajoute un tracé sur la carte et renvoie ses points.
+            function ajouterRoute(route) {
+                const identifiant = 'route-' + (++compteurRoutes);
+                const couleur = couleurDe(route);
+                const etiquette = etiquetteDe(route);
+
+                let points = [];
+                if (route.geometrie) {
+                    try {
+                        points = JSON.parse(route.geometrie).coordinates;
+                    } catch (e) {
+                        console.error('Géométrie illisible', e);
+                    }
+                }
+
+                carte.addSource(identifiant, {
+                    type: 'geojson',
+                    data: {
+                        type: 'Feature',
+                        properties: { etiquette: etiquette },
+                        geometry: { type: 'LineString', coordinates: points }
+                    }
+                });
+
+                // Halo lumineux sous la ligne (plus large pour la principale).
+                carte.addLayer({
+                    id: identifiant + '-halo',
+                    type: 'line',
+                    source: identifiant,
+                    paint: {
+                        'line-color': couleur,
+                        'line-width': route.principale ? 12 : 8,
+                        'line-opacity': route.principale ? 0.25 : 0.14
+                    },
+                    layout: { 'line-cap': 'round', 'line-join': 'round' }
+                });
+
+                // Ligne visible.
+                carte.addLayer({
+                    id: identifiant + '-ligne',
+                    type: 'line',
+                    source: identifiant,
+                    paint: {
+                        'line-color': couleur,
+                        'line-width': route.principale ? 5 : 4,
+                        'line-opacity': route.principale ? 1 : 0.9
+                    },
+                    layout: { 'line-cap': 'round', 'line-join': 'round' }
+                });
+
+                const largeurNormale = route.principale ? 5 : 4;
+                const calque = identifiant + '-ligne';
+
+                // Au survol : la ligne grossit et une bulle affiche ses infos.
+                carte.on('mousemove', calque, (evenement) => {
+                    carte.getCanvas().style.cursor = 'pointer';
+                    carte.setPaintProperty(calque, 'line-width', largeurNormale + 2);
+                    carte.setPaintProperty(calque, 'line-opacity', 1);
+
+                    if (evenement.features && evenement.features.length > 0) {
+                        popup
+                            .setLngLat(evenement.lngLat)
+                            .setText(evenement.features[0].properties.etiquette)
+                            .addTo(carte);
+                    }
+                });
+
+                // Quand la souris quitte la ligne : retour à l'état normal.
+                carte.on('mouseleave', calque, () => {
+                    carte.getCanvas().style.cursor = '';
+                    carte.setPaintProperty(calque, 'line-width', largeurNormale);
+                    carte.setPaintProperty(calque, 'line-opacity',
+                        route.principale ? 1 : 0.85);
+                    popup.remove();
+                });
+
+                identifiantsRoutes.push(identifiant);
+                return points;
+            }
+
+            // Remplit la légende avec une ligne par route.
+            function remplirLegende(routes) {
+                zoneLegende.replaceChildren();
+
+                if (routes.length === 0) {
+                    zoneLegende.style.display = 'none';
+                    return;
+                }
+
+                routes.forEach(route => {
+                    const ligne = document.createElement('div');
+                    ligne.className = 'ligne-legende';
+
+                    const pastille = document.createElement('span');
+                    pastille.className = 'pastille';
+                    pastille.style.backgroundColor = couleurDe(route);
+
+                    const texte = document.createElement('span');
+                    texte.textContent = etiquetteDe(route);
+
+                    ligne.appendChild(pastille);
+                    ligne.appendChild(texte);
+                    zoneLegende.appendChild(ligne);
+                });
+
+                // S'il n'y a qu'une seule route, on le dit clairement.
+                if (routes.length === 1) {
+                    const note = document.createElement('div');
+                    note.className = 'note-legende';
+                    note.textContent = "Aucun autre itinéraire proposé.";
+                    zoneLegende.appendChild(note);
+                }
+
+                zoneLegende.style.display = 'block';
+            }
+
+            // Dessine les marqueurs, la route principale et les alternatives.
+            function dessiner(donnees) {
+                effacerMarqueurs();
+                viderRoutes();
+
+                const depart = [donnees.depart.lon, donnees.depart.lat];
+                const arrivee = [donnees.arrivee.lon, donnees.arrivee.lat];
+
+                creerMarqueur(depart[0], depart[1], '#34D399', donnees.depart.nom);
+                creerMarqueur(arrivee[0], arrivee[1], '#F5B942', donnees.arrivee.nom);
+
+                // On construit la liste : principale d'abord, alternatives ensuite.
+                const routes = [];
+
+                if (donnees.principale) {
+                    routes.push({
+                        principale: true,
+                        numero: 0,
+                        distance: donnees.principale.distance,
+                        duree: donnees.principale.duree,
+                        geometrie: donnees.principale.geometrie
+                    });
+                }
+
+                (donnees.alternatives || []).forEach((alternative, index) => {
+                    routes.push({
+                        principale: false,
+                        numero: index + 1,
+                        distance: alternative.distance,
+                        duree: alternative.duree,
+                        geometrie: alternative.geometrie
+                    });
+                });
+
+                // On dessine de la dernière route vers la première :
+                // la route principale est ainsi TOUJOURS au-dessus.
+                const zone = new maplibregl.LngLatBounds();
+                zone.extend(depart);
+                zone.extend(arrivee);
+
+                for (let i = routes.length - 1; i >= 0; i--) {
+                    const points = ajouterRoute(routes[i]);
+                    points.forEach(p => zone.extend(p));
+                }
+
+                remplirLegende(routes);
+
+                // On cadre la carte sur l'ensemble des tracés.
+                carte.fitBounds(zone, { padding: 70, maxZoom: 11, duration: 800 });
+            }
+
+            // Appelée par l'application C# quand un voyage est sélectionné.
+            function afficherVoyage(donnees) {
+                donneesActuelles = donnees;
+
+                if (carte.loaded()) {
+                    dessiner(donnees);
+                }
+            }
+
+            // Appelée quand aucun voyage n'est sélectionné.
+            function reinitialiser() {
+                donneesActuelles = null;
+                effacerMarqueurs();
+                viderRoutes();
+                zoneLegende.style.display = 'none';
+
+                carte.jumpTo({ center: [12.35, 5.6], zoom: 5.2 });
+            }
+        }
+    </script>
+</body>
+</html>
